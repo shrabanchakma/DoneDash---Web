@@ -15,6 +15,7 @@ import PostJob from "./pages/PostJob/PostJob";
 import MyPostedJobs from "./pages/MyPostedJobs/MyPostedJobs";
 import UpdatedJobDetails from "./pages/UpdateJobDetails/UpdateJobDetails";
 import JobFeed from "./pages/JobFeed/JobFeed";
+import EditProfile from "./pages/EditProfile";
 function App() {
   return (
     <>
@@ -53,6 +54,7 @@ function App() {
           }
         >
           <Route path="/profile" element={<Profile />} />
+          <Route path="/edit/profile" element={<EditProfile />} />
         </Route>
       </Routes>
     </>

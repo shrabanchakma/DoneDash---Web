@@ -9,7 +9,7 @@ import { useAuth } from "../../context/AuthContext";
 import { navConfig } from "../constants/navConfig";
 
 const Navbar = () => {
-  const { user, role, firstName } = useAuth();
+  const { user, role, firstName, photoURL } = useAuth();
   console.log(user);
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef();
@@ -55,15 +55,15 @@ const Navbar = () => {
             className="shrink-0 flex items-center gap-2 hover:cursor-pointer active:scale-95"
           >
             <div className="w-12 h-12 rounded-lg flex items-center justify-center">
-              <img
+              {/* <img
                 src={logo}
                 alt="DoneDash Logo"
                 className="w-full h-full object-contain "
-              />
+              /> */}
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-brand-primary ">
-              Done
-              <span className="text-brand-primary font-normal">Dash</span>
+            <h1 className="text-3xl font-bold tracking-tight text-violet-600 ">
+              Get
+              <span className="text-violet-600 font-normal">Go</span>
             </h1>
           </div>
 
@@ -101,7 +101,7 @@ const Navbar = () => {
                 className="flex items-center gap-2 group"
               >
                 <img
-                  src={profileIcon}
+                  src={photoURL}
                   alt="Profile"
                   className="w-9 h-9 rounded-full object-cover ring-2 ring-transparent group-hover:ring-teal-500 transition-all duration-200 hover:cursor-pointer"
                 />
