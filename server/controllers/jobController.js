@@ -144,8 +144,8 @@ export const updateJob = async (req, res) => {
       location,
       deadline,
       budget,
-      existingImages = [], // Default to empty array
-      newImages = [], // Default to empty array
+      existingImages = [],
+      newImages = [],
     } = req.body;
 
     // 1. Upload new images only if they exist

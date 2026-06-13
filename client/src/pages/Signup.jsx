@@ -36,13 +36,19 @@ const Signup = () => {
   const [errors, setErrors] = useState({});
   const handleSignup = async () => {
     setIsSubmitting(true);
-    const { firstName, lastName, email, password, agreedToTerms } = formData;
-    const newErrors = {};
-    // Basic Empty Field Validation
-    if (!firstName.trim()) newErrors.firstName = "First name is required";
-    if (!lastName.trim()) newErrors.lastName = "Last name is required";
 
-    // Email Regex Validation (checks for @ and domain)
+    // Clean inputs immediately before evaluating anything
+    const firstName = formData.firstName.trim();
+    const lastName = formData.lastName.trim();
+    const email = formData.email.toLowerCase().trim();
+    const password = formData.password;
+    const agreedToTerms = formData.agreedToTerms;
+
+    const newErrors = {};
+
+    if (!firstName) newErrors.firstName = "First name is required";
+    if (!lastName) newErrors.lastName = "Last name is required";
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email) {
       newErrors.email = "Email is required";
@@ -50,13 +56,9 @@ const Signup = () => {
       newErrors.email = "Please enter a valid email address";
     }
 
-    // Password Length Validation
-    // Password Validation Logic
     if (!password) {
       newErrors.password = "Password is required";
     } else {
-      // Regex: At least 8 chars, 1 uppercase, 1 number, 1 special character
-
       if (password.length < 8) {
         newErrors.password = "Password must be at least 8 characters long";
       } else if (!/(?=.*[A-Z])/.test(password)) {
@@ -67,7 +69,7 @@ const Signup = () => {
         newErrors.password = "Must include at least one special symbol";
       }
     }
-    // Terms Validation
+
     if (!agreedToTerms) {
       newErrors.agreedToTerms = "You must accept the terms to continue";
     }
@@ -77,20 +79,10 @@ const Signup = () => {
       setIsSubmitting(false);
       return;
     }
+
     setErrors({});
-    console.log("Signup Attempt:", {
-      firstName,
-      lastName,
-      email,
-      password,
-      role,
-      agreedToTerms,
-    });
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      setIsSubmitting(false);
-      return;
-    }
+
+    let createdUser = null;
 
     try {
       const userCredential = await createUserWithEmailAndPassword(
@@ -98,28 +90,50 @@ const Signup = () => {
         email,
         password,
       );
+      createdUser = userCredential.user;
 
-      const user = userCredential.user;
-
-      // Save extra data (role)
-      await setDoc(doc(db, "users", user.uid), {
-        firstName: firstName.toLowerCase().trim(),
-        lastName: lastName.toLowerCase().trim(),
-        email: email.toLowerCase().trim(),
+      // Separate try block for database document creation
+      await setDoc(doc(db, "users", createdUser.uid), {
+        firstName,
+        lastName,
+        email,
         role,
         createdAt: serverTimestamp(),
       });
-      const loadingToast = toast.loading("Logging in...");
-      // navigate back to home
-      toast.success("Welcome back to DoneDash!", {
-        id: loadingToast, // Replaces the loading toast
+
+      const loadingToast = toast.loading("Setting up your dashboard...");
+
+      toast.success("Welcome to DoneDash!", {
+        id: loadingToast,
         duration: 4000,
         icon: "👋",
       });
+
       navigate("/feed");
     } catch (error) {
-      console.error(error.message);
-      setErrors({ server: error.message });
+      console.error("Signup Error Details:", error);
+
+      // Rollback authentication if database write failed
+      if (createdUser && error.code !== "auth/email-already-in-use") {
+        try {
+          await createdUser.delete();
+        } catch (deleteError) {
+          console.error(
+            "Failed to clean up orphaned user profile:",
+            deleteError,
+          );
+        }
+      }
+
+      // Friendly error phrasing for the UI
+      if (error.message.includes("blocked") || error.code === "unavailable") {
+        setErrors({
+          server:
+            "Network request blocked. Please turn off any ad blockers or privacy extensions and try again.",
+        });
+      } else {
+        setErrors({ server: error.message });
+      }
     } finally {
       setIsSubmitting(false);
     }

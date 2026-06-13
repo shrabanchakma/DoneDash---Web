@@ -36,6 +36,7 @@ const Navbar = () => {
       console.error("Logout failed:", error);
     }
   };
+
   const handleLogoClick = () => {
     console.log("click");
     if (user) {

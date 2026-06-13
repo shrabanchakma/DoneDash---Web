@@ -9,6 +9,7 @@ const app = express();
 
 // middleware
 // server/index.js
+
 app.use(
   cors({
     origin: process.env.CLIENT_URL,
