@@ -4,6 +4,7 @@ import toast from "react-hot-toast";
 import { CloudUpload, DollarSign, MapPin, Calendar, X } from "lucide-react";
 import api from "../../api/axios";
 import TakaIcon from "../../components/ui/TakaIcon";
+
 const categories = [
   "Academic Help",
   "Creative Services",
@@ -25,17 +26,14 @@ export default function UpdateJobDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  // FORM STATE
   const [form, setForm] = useState(initialForm);
   const [originalForm, setOriginalForm] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // IMAGE STATE
   const [existingImages, setExistingImages] = useState([]);
   const [newImages, setNewImages] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
 
-  // UI STATE
   const [focusedField, setFocusedField] = useState(null);
   const [budgetFocused, setBudgetFocused] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
@@ -43,9 +41,6 @@ export default function UpdateJobDetails() {
 
   const fileInputRef = useRef(null);
 
-  // =========================
-  // FETCH JOB
-  // =========================
   useEffect(() => {
     const fetchJob = async () => {
       try {
@@ -63,8 +58,6 @@ export default function UpdateJobDetails() {
 
         setForm(formatted);
         setOriginalForm(formatted);
-
-        // IMAGES
         setExistingImages(job.images);
         setImagePreviews(job.images);
       } catch (err) {
@@ -77,9 +70,6 @@ export default function UpdateJobDetails() {
     fetchJob();
   }, [id]);
 
-  // =========================
-  // FORM HANDLERS
-  // =========================
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -89,9 +79,6 @@ export default function UpdateJobDetails() {
     setForm((prev) => ({ ...prev, category: cat }));
   };
 
-  // =========================
-  // IMAGE UPLOAD
-  // =========================
   const handleImage = (e) => {
     const files = Array.from(e.target.files || []);
 
@@ -117,7 +104,6 @@ export default function UpdateJobDetails() {
 
     Promise.all(readers).then((results) => {
       setNewImages((prev) => [...prev, ...results.map((img) => img.base64)]);
-
       setImagePreviews((prev) => [
         ...prev,
         ...results.map((img) => img.preview),
@@ -125,9 +111,6 @@ export default function UpdateJobDetails() {
     });
   };
 
-  // =========================
-  // REMOVE IMAGE
-  // =========================
   const removeImage = (index) => {
     setImagePreviews((prev) => prev.filter((_, i) => i !== index));
 
@@ -139,17 +122,11 @@ export default function UpdateJobDetails() {
     }
   };
 
-  // =========================
-  // DIRTY CHECK
-  // =========================
   const isDirty =
     JSON.stringify(form) !== JSON.stringify(originalForm) ||
     newImages.length > 0 ||
     existingImages.length !== imagePreviews.length;
 
-  // =========================
-  // UPDATE
-  // =========================
   const confirmUpdate = async () => {
     try {
       setLoading(true);
@@ -172,9 +149,6 @@ export default function UpdateJobDetails() {
     }
   };
 
-  // =========================
-  // DELETE
-  // =========================
   const confirmDelete = async () => {
     try {
       await api.delete(`/jobs/${id}`);
@@ -195,7 +169,6 @@ export default function UpdateJobDetails() {
         <h1 className="text-4xl font-bold text-[#348293] mb-8">Update Job</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* LEFT */}
           <div className="lg:col-span-2 bg-white p-8 rounded-3xl shadow-sm">
             <input
               name="title"
@@ -212,7 +185,6 @@ export default function UpdateJobDetails() {
               className="w-full mb-4 p-3 border rounded-xl"
             />
 
-            {/* CATEGORY */}
             <div className="flex gap-2 flex-wrap">
               {categories.map((cat) => (
                 <button
@@ -230,7 +202,6 @@ export default function UpdateJobDetails() {
               ))}
             </div>
 
-            {/* LOCATION */}
             <input
               name="location"
               value={form.location}
@@ -238,7 +209,6 @@ export default function UpdateJobDetails() {
               className="w-full mt-4 p-3 border rounded-xl"
             />
 
-            {/* DEADLINE */}
             <input
               type="date"
               name="deadline"
@@ -248,17 +218,12 @@ export default function UpdateJobDetails() {
             />
           </div>
 
-          {/* RIGHT */}
           <div className="space-y-6">
-            {/* BUDGET */}
-            {/* BUDGET */}
             <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-              {/* 🔥 ADDED: label for clarity */}
               <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">
                 Offered Pay
               </label>
 
-              {/* 🔥 UPDATED: wrapper for icon + input */}
               <div
                 className={`flex items-center overflow-hidden rounded-xl border transition-all ${
                   budgetFocused
@@ -266,33 +231,28 @@ export default function UpdateJobDetails() {
                     : "border-gray-200"
                 }`}
               >
-                {/* 🔥 ADDED: icon section */}
                 <div className="px-4 bg-gray-50 border-r border-gray-200">
                   <TakaIcon className="text-gray-700" />
                 </div>
 
-                {/* 🔥 UPDATED: input styling */}
                 <input
                   type="number"
                   name="budget"
                   value={form.budget}
                   onChange={handleChange}
-                  onFocus={() => setBudgetFocused(true)} // 🔥 ADDED
-                  onBlur={() => setBudgetFocused(false)} // 🔥 ADDED
+                  onFocus={() => setBudgetFocused(true)}
+                  onBlur={() => setBudgetFocused(false)}
                   placeholder="0.00"
                   className="w-full px-4 py-3 text-lg font-semibold outline-none bg-white"
                 />
               </div>
 
-              {/* 🔥 ADDED: helper text */}
               <p className="text-xs text-gray-400 mt-3">
                 Set a competitive price to attract better applicants.
               </p>
             </div>
 
-            {/* IMAGE UPLOAD */}
             <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm">
-              {/* 🔥 HEADER */}
               <div className="flex justify-between items-center mb-4">
                 <h2 className="text-sm font-bold text-gray-700 uppercase tracking-widest">
                   Media
@@ -300,17 +260,15 @@ export default function UpdateJobDetails() {
                 <span className="text-xs text-gray-400">Required</span>
               </div>
 
-              {/* 🔥 CLICKABLE UPLOAD AREA */}
               <label className="cursor-pointer flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl p-6 hover:border-[#348293]/40 hover:bg-[#348293]/5 transition">
                 <input
                   type="file"
                   multiple
                   onChange={handleImage}
                   ref={fileInputRef}
-                  hidden // 🔥 IMPORTANT: hide default input
+                  hidden
                 />
 
-                {/* 🔥 ICON */}
                 <div className="w-14 h-14 flex items-center justify-center bg-emerald-50 rounded-full mb-4">
                   <CloudUpload className="text-emerald-600" />
                 </div>
@@ -323,7 +281,6 @@ export default function UpdateJobDetails() {
               </label>
             </div>
 
-            {/* PREVIEW */}
             <div className="grid grid-cols-3 gap-3">
               {imagePreviews.map((img, i) => (
                 <div key={i} className="relative">
@@ -335,13 +292,12 @@ export default function UpdateJobDetails() {
                     onClick={() => removeImage(i)}
                     className="absolute top-1 right-1 bg-black text-white px-2 rounded"
                   >
-                    ×
+                    &times;
                   </button>
                 </div>
               ))}
             </div>
 
-            {/* UPDATE BUTTON */}
             <button
               disabled={!isDirty}
               onClick={() => setShowUpdateModal(true)}
@@ -355,7 +311,6 @@ export default function UpdateJobDetails() {
               Update Job
             </button>
 
-            {/* DELETE BUTTON */}
             <button
               onClick={() => setShowDeleteModal(true)}
               className="w-full py-4 px-6 rounded-2xl font-bold text-white shadow-lg shadow-red-200 
@@ -370,16 +325,13 @@ export default function UpdateJobDetails() {
         </div>
       </div>
 
-      {/* UPDATE MODAL */}
       {showUpdateModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-          {/* Backdrop */}
           <div
             className="absolute inset-0 bg-[#0f172a]/60 backdrop-blur-sm"
             onClick={() => setShowUpdateModal(false)}
           />
 
-          {/* Modal Content */}
           <div className="relative w-full max-w-md transform overflow-hidden rounded-[2.5rem] bg-white p-8 text-center shadow-2xl transition-all">
             <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-[#348293]/10 text-[#348293]">
               <CloudUpload size={32} />
@@ -409,7 +361,6 @@ export default function UpdateJobDetails() {
         </div>
       )}
 
-      {/* DELETE MODAL */}
       {showDeleteModal && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
           <div

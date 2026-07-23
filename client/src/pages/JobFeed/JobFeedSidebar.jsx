@@ -1,6 +1,12 @@
 import React from "react";
 
-const categories = ["Tutoring", "Design & Media", "Writing", "Programming"];
+const categories = [
+  "Academic Help",
+  "Creative Services",
+  "Events",
+  "Errands",
+  "Others",
+];
 
 const JobFeedSidebar = ({ filters, setFilters, applyFilters }) => {
   const handleCategoryChange = (cat) => {
@@ -73,35 +79,9 @@ const JobFeedSidebar = ({ filters, setFilters, applyFilters }) => {
         </div>
       </div>
 
-      <div className="mb-8">
-        <p className="text-xs font-bold text-gray-400 uppercase mb-3">
-          Job Type
-        </p>
-
-        <div className="space-y-2">
-          {["Any", "One-time", "Ongoing"].map((type) => (
-            <label
-              key={type}
-              className="flex items-center gap-3 cursor-pointer"
-            >
-              <input
-                type="radio"
-                name="jobType"
-                checked={filters.jobType === type}
-                onChange={() =>
-                  setFilters((prev) => ({ ...prev, jobType: type }))
-                }
-                className="accent-[#348293]"
-              />
-              <span className="text-gray-700">{type}</span>
-            </label>
-          ))}
-        </div>
-      </div>
-
       <button
         onClick={applyFilters}
-        className="w-full py-3 rounded-full bg-[#348293] text-white font-semibold hover:bg-[#2b6d75] transition"
+        className="w-full py-3 rounded-full bg-[#348293] text-white font-semibold hover:bg-[#2b6d75] transition cursor-pointer"
       >
         Apply Filters
       </button>

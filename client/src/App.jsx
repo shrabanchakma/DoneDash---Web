@@ -8,7 +8,7 @@ import AuthLayout from "./layouts/AuthLayout";
 import Feed from "./pages/Feed";
 import ProtectedRoute from "../routes/ProtectedRoute";
 import DashboardLayout from "./layouts/DashboardLayout";
-import Profile from "./pages/Profile";
+import Profile from "./pages/Profile/Profile.jsx";
 import UnderMaintenance from "./components/UnderMaintenance";
 import { Toaster } from "react-hot-toast";
 import PostJob from "./pages/PostJob/PostJob";
@@ -16,6 +16,15 @@ import MyPostedJobs from "./pages/MyPostedJobs/MyPostedJobs";
 import UpdatedJobDetails from "./pages/UpdateJobDetails/UpdateJobDetails";
 import JobFeed from "./pages/JobFeed/JobFeed";
 import EditProfile from "./pages/EditProfile";
+import JobDetailsWrapper from "./wrapper/JobDetailsWrapper.jsx";
+import SubmitProposal from "./pages/SubmitProposal/SubmitProposal.jsx";
+import SubmitProposalWrapper from "./wrapper/SubmitProposalWrapper.jsx";
+import MyProposals from "./pages/MyProposals/MyProposals.jsx";
+import ViewProposals from "./pages/ViewProposals/ViewProposals.jsx";
+import JobProposalList from "./pages/JobProposalList/JobProposalList.jsx";
+import ProposalDetails from "./pages/ProposalDetails/ProposalDetails.jsx";
+import ActiveJobs from "./pages/ActiveJobs/ActiveJobs.jsx";
+import SubmitWork from "./pages/SubmitWork/SubmitWork.jsx";
 function App() {
   return (
     <>
@@ -36,12 +45,29 @@ function App() {
           <Route path="/jobs/update/:id" element={<UpdatedJobDetails />} />
           <Route path="/proposals" element={<UnderMaintenance />} />
           <Route path="/browse-jobs" element={<UnderMaintenance />} />
-          <Route path="/active-tasks" element={<UnderMaintenance />} />
+          <Route path="/active-jobs" element={<ActiveJobs />} />
           <Route path="/admin/stats" element={<UnderMaintenance />} />
           <Route path="/admin/users" element={<UnderMaintenance />} />
           <Route path="/admin/reports" element={<UnderMaintenance />} />
           <Route path="/admin/settings" element={<UnderMaintenance />} />
+          <Route path="/jobs/job-details/:id" element={<JobDetailsWrapper />} />
+          <Route
+            path="/jobs/submit-proposal/:id"
+            element={<SubmitProposalWrapper />}
+          />
+          <Route path="/my-proposals" element={<MyProposals />} />
+          <Route path="/my-job-proposals" element={<ViewProposals />} />
+          <Route
+            path="/my-job-proposals/:jobId"
+            element={<JobProposalList />}
+          />
+          <Route
+            path="/my-job-proposals/proposals/:proposalId"
+            element={<ProposalDetails />}
+          />
+          <Route path="/submit-work/:id" element={<SubmitWork />} />
         </Route>
+
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />

@@ -4,7 +4,8 @@ import "dotenv/config";
 
 import connectDB from "./config/db.js";
 import jobRoutes from "./routes/jobRoutes.js";
-
+import proposalRoutes from "./routes/proposalRoutes.js";
+import workSubmissionRoutes from "./routes/workSubmissionRoutes.js";
 const app = express();
 
 // middleware
@@ -23,6 +24,8 @@ connectDB();
 
 // routes
 app.use("/api/jobs", jobRoutes);
+app.use("/api/proposals", proposalRoutes);
+app.use("/api/work-submissions", workSubmissionRoutes);
 
 app.get("/", (req, res) => {
   res.send("DoneDash API Running...");

@@ -13,7 +13,6 @@ const MyPostedJobs = () => {
     const fetchJobs = async () => {
       try {
         const res = await axios.get(`/jobs/user/jobs/?email=${user.email}`);
-        console.log("here are the jobs: ", res.data);
         setJobs(res.data);
       } catch (error) {
         console.error(error);

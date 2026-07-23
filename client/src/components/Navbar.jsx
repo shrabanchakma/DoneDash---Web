@@ -7,10 +7,13 @@ import { auth } from "../firebase/firebase";
 import { Link, Navigate, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { navConfig } from "../constants/navConfig";
+import { Avatar } from "./profile";
 
 const Navbar = () => {
-  const { user, role, firstName, photoURL } = useAuth();
-  console.log(user);
+  const { user, firstName, lastName, photoURL, role } = useAuth();
+  const displayName =
+    [firstName, lastName].filter(Boolean).join(" ") || user?.displayName;
+
   const [open, setOpen] = useState(false);
   const dropdownRef = useRef();
   const navigate = useNavigate();
@@ -55,15 +58,15 @@ const Navbar = () => {
             className="shrink-0 flex items-center gap-2 hover:cursor-pointer active:scale-95"
           >
             <div className="w-12 h-12 rounded-lg flex items-center justify-center">
-              {/* <img
+              <img
                 src={logo}
                 alt="DoneDash Logo"
                 className="w-full h-full object-contain "
-              /> */}
+              />
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-violet-600 ">
-              Get
-              <span className="text-violet-600 font-normal">Go</span>
+            <h1 className="text-3xl font-bold tracking-tight text-brand-primary ">
+              Done
+              <span className="text-brand-primary font-normal">Dash</span>
             </h1>
           </div>
 
@@ -88,44 +91,42 @@ const Navbar = () => {
           </div>
 
           {/* Action Icons & Profile */}
-          <div className="flex items-center gap-4">
-            <button className="relative p-2 text-gray-400 hover:text-teal-600 transition-colors duration-200">
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-              <LuBell className="w-5 h-5 text-gray-600 cursor-pointer" />{" "}
-            </button>
-
-            <div className="h-8 w-px bg-gray-200 mx-1"></div>
-            <div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => setOpen(!open)}
-                className="flex items-center gap-2 group"
-              >
-                <img
-                  src={photoURL}
-                  alt="Profile"
-                  className="w-9 h-9 rounded-full object-cover ring-2 ring-transparent group-hover:ring-teal-500 transition-all duration-200 hover:cursor-pointer"
-                />
+          {user && (
+            <div className="flex items-center gap-4">
+              <button className="relative p-2 text-gray-400 hover:text-teal-600 transition-colors duration-200">
+                <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
+                <LuBell className="w-5 h-5 text-gray-600 cursor-pointer" />{" "}
               </button>
-              {/* Dropdown */}
-              {open && user && (
-                <div className="absolute right-0 mt-3 w-40 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
-                  <button
-                    onClick={() => navigate("/profile")}
-                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:cursor-pointer"
-                  >
-                    {firstName} - {role}
-                  </button>
 
-                  <button
-                    onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 hover:cursor-pointer"
-                  >
-                    Logout
-                  </button>
-                </div>
-              )}
+              <div className="h-8 w-px bg-gray-200 mx-1"></div>
+              <div className="relative" ref={dropdownRef}>
+                <button
+                  onClick={() => setOpen(!open)}
+                  className="flex items-center gap-2 group cursor-pointer"
+                >
+                  <Avatar name={displayName} size="sm" src={photoURL} />
+                </button>
+                {/* Dropdown */}
+                {open && user && (
+                  <div className="absolute right-0 mt-3 w-40 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+                    <button
+                      onClick={() => navigate("/profile")}
+                      className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:cursor-pointer"
+                    >
+                      {firstName} - {role}
+                    </button>
+
+                    <button
+                      onClick={handleLogout}
+                      className="w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-red-50 hover:cursor-pointer"
+                    >
+                      Logout
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 

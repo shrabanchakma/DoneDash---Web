@@ -1,6 +1,5 @@
-// src/context/AuthProvider.jsx
 import React, { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+import { onAuthStateChanged, signOut } from "firebase/auth";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { AuthContext } from "./AuthContext";
 import { auth, db } from "../src/firebase/firebase";
@@ -11,12 +10,14 @@ export const AuthProvider = ({ children }) => {
   const [role, setRole] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Profile fields
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [location, setLocation] = useState("");
   const [bio, setBio] = useState("");
   const [photoURL, setPhotoURL] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [telegram, setTelegram] = useState("");
+  const [imo, setImo] = useState("");
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
@@ -34,6 +35,9 @@ export const AuthProvider = ({ children }) => {
             setLocation(data.location || "");
             setBio(data.bio || "");
             setPhotoURL(data.photoURL || "");
+            setWhatsapp(data.whatsapp || "");
+            setTelegram(data.telegram || "");
+            setImo(data.imo || "");
           } else {
             setUser(currentUser);
             setRole(null);
@@ -46,11 +50,22 @@ export const AuthProvider = ({ children }) => {
           setLocation("");
           setBio("");
           setPhotoURL("");
+          setWhatsapp("");
+          setTelegram("");
+          setImo("");
         }
       } catch (error) {
         console.error("Error fetching user data:", error);
         setUser(null);
         setRole(null);
+        setFirstName("");
+        setLastName("");
+        setLocation("");
+        setBio("");
+        setPhotoURL("");
+        setWhatsapp("");
+        setTelegram("");
+        setImo("");
       } finally {
         setLoading(false);
       }
@@ -59,11 +74,12 @@ export const AuthProvider = ({ children }) => {
     return () => unsubscribe();
   }, []);
 
-  // ── Upload avatar to imgbb and update Firestore ───────────────────────────
   const updateProfile = async ({
     firstName: newFirstName,
     lastName: newLastName,
-    phone,
+    whatsapp,
+    telegram,
+    imo,
     location: newLocation,
     bio: newBio,
     photoURL,
@@ -73,7 +89,6 @@ export const AuthProvider = ({ children }) => {
     console.log("photoURL:", photoURL);
     console.log("Is File:", photoURL instanceof File);
 
-    // Upload only if a new file was selected
     if (photoURL instanceof File) {
       const formData = new FormData();
       formData.append("image", photoURL);
@@ -97,12 +112,10 @@ export const AuthProvider = ({ children }) => {
       uploadedPhotoURL = data.data.url;
     }
 
-    // If no new image was selected, keep the existing URL
     if (!uploadedPhotoURL) {
       uploadedPhotoURL = photoURL;
     }
 
-    // Save to Firestore
     const docRef = doc(db, "users", user.uid);
 
     await setDoc(
@@ -110,7 +123,9 @@ export const AuthProvider = ({ children }) => {
       {
         firstName: newFirstName,
         lastName: newLastName,
-        phone: phone || "",
+        whatsapp: whatsapp || "",
+        telegram: telegram || "",
+        imo: imo || "",
         location: newLocation,
         bio: newBio,
         photoURL: uploadedPhotoURL,
@@ -118,14 +133,23 @@ export const AuthProvider = ({ children }) => {
       { merge: true },
     );
 
-    // Update local state
     setFirstName(newFirstName);
     setLastName(newLastName);
     setLocation(newLocation);
     setBio(newBio);
     setPhotoURL(uploadedPhotoURL);
+    setWhatsapp(whatsapp || "");
+    setTelegram(telegram || "");
+    setImo(imo || "");
   };
-
+  const logout = async () => {
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Logout Error:", error);
+      throw error;
+    }
+  };
   return (
     <AuthContext.Provider
       value={{
@@ -137,7 +161,11 @@ export const AuthProvider = ({ children }) => {
         location,
         bio,
         photoURL,
+        whatsapp,
+        telegram,
+        imo,
         updateProfile,
+        logout,
       }}
     >
       {loading ? (

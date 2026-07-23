@@ -32,9 +32,11 @@ const initialForm = {
 };
 
 export default function PostJob() {
-  const { user } = useAuth();
+  const { user, firstName, lastName, photoURL } = useAuth();
+  const displayName =
+    [firstName, lastName].filter(Boolean).join(" ") || user?.displayName;
   const navigate = useNavigate();
-  console.log(user.email);
+  console.log(<user></user>);
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
@@ -88,7 +90,6 @@ export default function PostJob() {
 
     Promise.all(readers)
       .then((results) => {
-        // ✅ CHANGED: append instead of replace
         setForm((prev) => ({
           ...prev,
           imagesBase64: [
@@ -120,7 +121,6 @@ export default function PostJob() {
     );
   };
 
-  // ✅ CHANGED: submit multiple images
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -156,6 +156,11 @@ export default function PostJob() {
         imagesBase64,
         userEmail: user.email,
         status: "OPEN",
+        poster: {
+          name: displayName || "Campus User",
+          avatar: photoURL || "",
+          role: "poster",
+        },
       };
 
       await api.post("/jobs", payload);
@@ -396,7 +401,7 @@ export default function PostJob() {
                         className="absolute inset-0 h-full w-full object-cover"
                       />
 
-                      {/* ✅ NEW: remove button */}
+                      {/* remove button */}
                       <button
                         type="button"
                         onClick={() => removeImage(index)}
