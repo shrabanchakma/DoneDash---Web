@@ -12,8 +12,29 @@ const ActiveJobs = () => {
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const res = await api.get(`/jobs/helper-active/${user?.email}`);
-        setJobs(res.data);
+        const jobsRes = await api.get(`/jobs/helper-active/${user.email}`);
+
+        const jobsWithSubmission = await Promise.all(
+          jobsRes.data.map(async (job) => {
+            try {
+              const submissionRes = await api.get(
+                `/work-submissions/job/${job._id}`,
+              );
+
+              return {
+                ...job,
+                submission: submissionRes.data,
+              };
+            } catch {
+              return {
+                ...job,
+                submission: null,
+              };
+            }
+          }),
+        );
+
+        setJobs(jobsWithSubmission);
       } catch (err) {
         console.log(err);
       } finally {

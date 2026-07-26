@@ -165,12 +165,20 @@ const JobProposalCard = ({ job }) => {
 
       {/* Bottom Action */}
       {job.status === "IN PROGRESS" ? (
-        <div className="mt-8 text-center">
-          <p className="text-sm text-gray-500">
-            Your helper has been assigned. Use the buttons above to coordinate
-            the task.
-          </p>
-        </div>
+        job.submission ? (
+          <button
+            onClick={() => navigate(`/submitted-work/${job.submission._id}`)}
+            className="mt-8 w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white hover:opacity-90 cursor-pointer"
+          >
+            View Submitted Work
+          </button>
+        ) : (
+          <div className="mt-8 text-center">
+            <p className="text-sm text-gray-500">
+              Waiting for the helper to submit the completed work.
+            </p>
+          </div>
+        )
       ) : (
         <button
           onClick={() => navigate(`/my-job-proposals/${job._id}`)}

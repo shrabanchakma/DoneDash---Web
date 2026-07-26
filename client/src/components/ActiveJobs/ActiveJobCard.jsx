@@ -135,23 +135,38 @@ const ActiveJobCard = ({ job }) => {
 
       {/* Bottom Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
-        <button
-          onClick={() => navigate(`/submit-work/${job._id}`)}
-          className="w-full rounded-xl bg-brand-primary py-3 font-semibold text-white transition hover:opacity-90 flex items-center justify-center gap-2 cursor-pointer"
-        >
-          Submit Work
-          <ArrowRight size={18} />
-        </button>
+        {job.submission ? (
+          <>
+            <button
+              disabled
+              className="w-full rounded-xl bg-green-600 py-3 font-semibold text-white cursor-default"
+            >
+              ✓ Work Submitted
+            </button>
 
-        <button
-          onClick={() => {
-            /* Add cancellation logic */
-          }}
-          className="w-full rounded-xl border border-red-200 bg-red-50 py-3 font-semibold text-red-600 transition hover:bg-red-100 flex items-center justify-center gap-2 cursor-pointer"
-        >
-          <XCircle size={18} />
-          Cancel Job
-        </button>
+            <button
+              disabled
+              className="w-full rounded-xl border border-gray-200 bg-gray-100 py-3 font-semibold text-gray-500 cursor-default"
+            >
+              Waiting for Approval
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              onClick={() => navigate(`/submit-work/${job._id}`)}
+              className="w-full rounded-xl bg-brand-primary py-3 font-semibold text-white transition hover:opacity-90 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              Submit Work
+              <ArrowRight size={18} />
+            </button>
+
+            <button className="w-full rounded-xl border border-red-200 bg-red-50 py-3 font-semibold text-red-600 transition hover:bg-red-100 flex items-center justify-center gap-2 cursor-pointer">
+              <XCircle size={18} />
+              Cancel Job
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

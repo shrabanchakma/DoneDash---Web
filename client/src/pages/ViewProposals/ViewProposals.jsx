@@ -13,22 +13,37 @@ const ViewProposals = () => {
   useEffect(() => {
     const fetchJobs = async () => {
       try {
-        const res = await api.get("/jobs/user/jobs", {
-          params: {
-            email: user.email,
-          },
-        });
+        const [jobsRes, submissionsRes] = await Promise.all([
+          api.get("/jobs/user/jobs", {
+            params: {
+              email: user.email,
+            },
+          }),
+          api.get(`/work-submissions/poster/${user.email}`),
+        ]);
 
-        setJobs(res.data);
-      } catch (error) {
-        console.log(error);
+        const jobs = jobsRes.data;
+        const submissions = submissionsRes.data;
+
+        const jobsWithSubmission = jobs.map((job) => ({
+          ...job,
+          submission:
+            submissions.find((submission) => submission.jobId === job._id) ||
+            null,
+        }));
+
+        setJobs(jobsWithSubmission);
+      } catch (err) {
+        console.log(err);
       } finally {
         setLoading(false);
       }
     };
-    fetchJobs();
-  }, []);
 
+    if (user?.email) {
+      fetchJobs();
+    }
+  }, [user]);
   if (loading) {
     return (
       <div className="min-h-screen flex justify-center items-center">

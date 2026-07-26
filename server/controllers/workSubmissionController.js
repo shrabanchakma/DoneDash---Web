@@ -54,3 +54,41 @@ export const submitWork = async (req, res) => {
     });
   }
 };
+
+// GET submission by Job ID
+export const getSubmissionByJobId = async (req, res) => {
+  try {
+    const submission = await WorkSubmission.findOne({
+      jobId: req.params.jobId,
+    });
+
+    if (!submission) {
+      return res.status(404).json({
+        message: "No submission found.",
+      });
+    }
+
+    res.status(200).json(submission);
+  } catch (err) {
+    res.status(500).json({
+      message: "Failed to fetch submission.",
+    });
+  }
+};
+
+// GET all submissions for a poster
+export const getPosterSubmissions = async (req, res) => {
+  try {
+    const submissions = await WorkSubmission.find({
+      posterEmail: req.params.email,
+    }).sort({
+      createdAt: -1,
+    });
+
+    res.status(200).json(submissions);
+  } catch (err) {
+    res.status(500).json({
+      message: "Failed to fetch submissions.",
+    });
+  }
+};
