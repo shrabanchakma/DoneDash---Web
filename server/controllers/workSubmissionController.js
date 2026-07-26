@@ -92,3 +92,141 @@ export const getPosterSubmissions = async (req, res) => {
     });
   }
 };
+
+// GET one submission
+export const getSubmissionById = async (req, res) => {
+  try {
+    const submission = await WorkSubmission.findById(req.params.id).populate(
+      "jobId",
+    );
+
+    if (!submission) {
+      return res.status(404).json({
+        message: "Submission not found.",
+      });
+    }
+
+    res.status(200).json(submission);
+  } catch (err) {
+    res.status(500).json({
+      message: "Failed to fetch submission.",
+    });
+  }
+};
+
+// Accept work
+export const acceptWork = async (req, res) => {
+  try {
+    const submission = await WorkSubmission.findById(req.params.id);
+
+    if (!submission) {
+      return res.status(404).json({
+        message: "Submission not found.",
+      });
+    }
+
+    submission.status = "ACCEPTED";
+
+    await submission.save();
+
+    res.status(200).json({
+      message: "Work accepted.",
+    });
+  } catch (err) {
+    res.status(500).json({
+      message: "Failed to accept work.",
+    });
+  }
+};
+
+// submit payment
+export const submitPayment = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { paymentNote, paymentImageBase64 } = req.body;
+
+    let paymentScreenshot = "";
+
+    if (paymentImageBase64) {
+      const formData = new URLSearchParams();
+
+      formData.append("key", process.env.IMGBB_API_KEY);
+      formData.append("image", paymentImageBase64);
+
+      const response = await axios.post(
+        "https://api.imgbb.com/1/upload",
+        formData,
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
+        },
+      );
+
+      paymentScreenshot = response.data.data.url;
+    }
+
+    const submission = await WorkSubmission.findByIdAndUpdate(
+      id,
+      {
+        paymentScreenshot,
+        paymentNote,
+        status: "PAYMENT_PENDING",
+      },
+      {
+        new: true,
+      },
+    );
+
+    if (!submission) {
+      return res.status(404).json({
+        message: "Submission not found.",
+      });
+    }
+
+    res.json(submission);
+  } catch (err) {
+    console.log(err);
+
+    res.status(500).json({
+      message: "Failed to submit payment.",
+    });
+  }
+};
+
+// confirm payment
+export const confirmPayment = async (req, res) => {
+  try {
+    const submission = await WorkSubmission.findById(req.params.id);
+
+    if (!submission) {
+      return res.status(404).json({
+        message: "Submission not found.",
+      });
+    }
+
+    if (submission.status !== "PAYMENT_PENDING") {
+      return res.status(400).json({
+        message: "Payment has not been submitted yet.",
+      });
+    }
+
+    submission.status = "COMPLETED";
+    await submission.save();
+
+    await Job.findByIdAndUpdate(submission.jobId, {
+      status: "DONE",
+    });
+
+    res.json({
+      message: "Payment confirmed successfully.",
+      submission,
+    });
+  } catch (err) {
+    console.log(err);
+
+    res.status(500).json({
+      message: "Failed to confirm payment.",
+    });
+  }
+};

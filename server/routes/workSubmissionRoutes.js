@@ -3,6 +3,10 @@ import {
   submitWork,
   getSubmissionByJobId,
   getPosterSubmissions,
+  getSubmissionById,
+  acceptWork,
+  submitPayment,
+  confirmPayment,
 } from "../controllers/workSubmissionController.js";
 
 const router = express.Router();
@@ -10,6 +14,12 @@ const router = express.Router();
 router.post("/", submitWork);
 
 router.get("/job/:jobId", getSubmissionByJobId);
+
 router.get("/poster/:email", getPosterSubmissions);
 
+router.get("/:id", getSubmissionById);
+
+router.patch("/:id/accept", acceptWork);
+router.patch("/:id/payment", submitPayment);
+router.patch("/:id/confirm-payment", confirmPayment);
 export default router;

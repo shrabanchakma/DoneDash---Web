@@ -27,8 +27,9 @@ const workSubmissionSchema = new mongoose.Schema(
       type: String,
       default: "",
     },
+
     rating: {
-      type: String,
+      type: Number,
       default: 0,
     },
 
@@ -37,8 +38,19 @@ const workSubmissionSchema = new mongoose.Schema(
       default: [],
     },
 
+    paymentScreenshot: {
+      type: String,
+      default: "",
+    },
+
+    paymentNote: {
+      type: String,
+      default: "",
+    },
+
     status: {
       type: String,
+      enum: ["PENDING", "ACCEPTED", "PAYMENT_PENDING", "COMPLETED", "REJECTED"],
       default: "PENDING",
     },
   },
