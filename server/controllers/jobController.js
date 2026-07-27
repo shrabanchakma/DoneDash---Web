@@ -1,6 +1,7 @@
 import axios from "axios";
 import Job from "../models/Job.js";
 import Proposal from "../models/Proposal.js";
+import WorkSubmission from "../models/WorkSubmission.js";
 
 // Helper: Upload Logic
 const uploadImageToImgbb = async (base64Image) => {
@@ -67,8 +68,9 @@ export const getJobs = async (req, res) => {
     const skip = (page - 1) * limit;
 
     const { categories, minBudget, maxBudget, sort } = req.query;
-    console.log("req.query", categories, minBudget, maxBudget, sort);
-    const filter = {};
+
+    // Always restrict queries to jobs with "OPEN" status
+    const filter = { status: "OPEN" };
 
     // 1. Category Filter
     if (categories && categories !== "All") {
@@ -304,6 +306,54 @@ export const getHelperActiveJobs = async (req, res) => {
 
     res.status(500).json({
       message: "Failed to fetch active jobs.",
+    });
+  }
+};
+
+// Poster Job History
+export const getPosterJobHistory = async (req, res) => {
+  try {
+    const { email } = req.params;
+
+    const submissions = await WorkSubmission.find({
+      posterEmail: email,
+      status: "COMPLETED",
+    })
+      .populate("jobId")
+      .sort({
+        updatedAt: -1,
+      });
+
+    res.status(200).json(submissions);
+  } catch (err) {
+    console.log(err);
+
+    res.status(500).json({
+      message: "Failed to fetch job history.",
+    });
+  }
+};
+
+// Helper Job History
+export const getHelperJobHistory = async (req, res) => {
+  try {
+    const { email } = req.params;
+
+    const submissions = await WorkSubmission.find({
+      helperEmail: email,
+      status: "COMPLETED",
+    })
+      .populate("jobId")
+      .sort({
+        updatedAt: -1,
+      });
+
+    res.status(200).json(submissions);
+  } catch (err) {
+    console.log(err);
+
+    res.status(500).json({
+      message: "Failed to fetch job history.",
     });
   }
 };

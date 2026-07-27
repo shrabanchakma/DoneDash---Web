@@ -28,6 +28,8 @@ import SubmitWork from "./pages/SubmitWork/SubmitWork.jsx";
 import SubmittedWork from "./pages/SubmittedWork/SubmittedWork.jsx";
 import SubmitPayment from "./pages/SubmitPayment/SubmitPayment.jsx";
 import PaymentVerification from "./pages/PaymentVerification/PaymentVerification.jsx";
+import JobHistory from "./pages/JobHistory/JobHistory.jsx";
+import CompletedJob from "./pages/CompletedJob/CompletedJob.jsx";
 function App() {
   return (
     <>
@@ -53,8 +55,10 @@ function App() {
           <Route path="/admin/users" element={<UnderMaintenance />} />
           <Route path="/admin/reports" element={<UnderMaintenance />} />
           <Route path="/admin/settings" element={<UnderMaintenance />} />
+          <Route path="/job-history" element={<JobHistory />} />
           <Route path="/submitted-work/:id" element={<SubmittedWork />} />
           <Route path="/submit-payment/:id" element={<SubmitPayment />} />
+          <Route path="/completed-job/:id" element={<CompletedJob />} />
           <Route
             path="/payment-verification/:id"
             element={<PaymentVerification />}

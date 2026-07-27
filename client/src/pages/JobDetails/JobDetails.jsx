@@ -11,7 +11,7 @@ import ReferencePhotosCard from "../../components/JobDetails/ReferencePhotoCard"
 
 function JobDetails({ job }) {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
 
   const [hasApplied, setHasApplied] = useState(false);
 
@@ -81,6 +81,7 @@ function JobDetails({ job }) {
             reviewCount={1}
             onSendProposal={handleSendProposal}
             navigate={navigate}
+            role={role}
           />
         </div>
       </div>

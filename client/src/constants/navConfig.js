@@ -11,12 +11,13 @@ export const navConfig = {
     { label: "Post a Job", path: "/post-job" },
     { label: "My Posted Jobs", path: "/my-jobs" },
     { label: "View Proposals", path: "/my-job-proposals" },
+    { label: "Job History", path: "/job-history" },
   ],
   helper: [
     { label: "Home", path: "/feed" },
-    { label: "Find Work", path: "/browse-jobs" },
     { label: "My Active Jobs", path: "/active-jobs" },
     { label: "My Proposals", path: "/my-proposals" },
+    { label: "Job History", path: "/job-history" },
   ],
   admin: [
     { label: "Overview", path: "/admin/stats" },

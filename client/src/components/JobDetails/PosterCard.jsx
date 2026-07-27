@@ -12,27 +12,55 @@ const PosterCard = ({
   onSendProposal,
   hasApplied,
   navigate,
+  role,
 }) => {
-  console.log("hasApplied", hasApplied);
-  return (
-    <div className="bg-white rounded-2xl border border-donedash-50 p-5 sticky top-6">
-      {hasApplied ? (
+  const isPoster = role?.toLowerCase() === "poster";
+
+  const renderActionContainer = () => {
+    if (isPoster) {
+      return (
+        <div className="text-center mb-5">
+          <button
+            type="button"
+            disabled
+            className="w-full py-3 rounded-xl bg-gray-100 text-gray-400 text-sm font-semibold cursor-not-allowed border border-gray-200"
+          >
+            Posters Cannot Submit Proposals
+          </button>
+          <p className="text-xs text-gray-400 mt-1.5">
+            Switch to a Helper account to apply for jobs.
+          </p>
+        </div>
+      );
+    }
+
+    if (hasApplied) {
+      return (
         <button
           type="button"
           onClick={() => navigate("/my-proposals")}
-          className="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 cursor-pointer mb-5"
         >
           View Proposal Status →
         </button>
-      ) : (
-        <button
-          type="button"
-          onClick={onSendProposal}
-          className="w-full py-3 rounded-xl bg-donedash-600 text-white text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 cursor-pointer"
-        >
-          Send Proposal →
-        </button>
-      )}
+      );
+    }
+
+    return (
+      <button
+        type="button"
+        onClick={onSendProposal}
+        className="w-full py-3 rounded-xl bg-donedash-600 text-white text-sm font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2 cursor-pointer mb-5"
+      >
+        Send Proposal →
+      </button>
+    );
+  };
+
+  return (
+    <div className="bg-white rounded-2xl border border-donedash-50 p-5 sticky top-6">
+      {renderActionContainer()}
+
       <hr className="border-donedash-50 mb-5" />
 
       <p className="text-xs text-gray-400 uppercase tracking-wide mb-3">

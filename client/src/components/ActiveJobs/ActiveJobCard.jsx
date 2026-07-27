@@ -14,7 +14,7 @@ import api from "../../api/axios";
 
 const ActiveJobCard = ({ job }) => {
   const navigate = useNavigate();
-
+  console.log("job from active job card-->", job);
   const helper = job.acceptedHelper || {};
 
   const whatsapp = helper.wp || helper.whatsapp;
@@ -66,9 +66,14 @@ const ActiveJobCard = ({ job }) => {
         <h2 className="text-2xl font-bold text-gray-900 line-clamp-2">
           {job.title}
         </h2>
-
-        <span className="text-xs font-bold uppercase px-3 py-1 rounded-full bg-emerald-100 text-emerald-700">
-          IN PROGRESS
+        <span
+          className={`text-xs font-bold uppercase px-3 py-1 rounded-full ${
+            job.status === "DONE"
+              ? "bg-blue-100 text-blue-700"
+              : "bg-emerald-100 text-emerald-700"
+          }`}
+        >
+          {job.status === "DONE" ? "Completed" : "In Progress"}
         </span>
       </div>
 

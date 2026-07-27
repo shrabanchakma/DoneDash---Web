@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
-const JobCard = ({ job }) => {
+const JobCard = ({ job, history = false }) => {
   const navigate = useNavigate();
   const {
     id,
@@ -25,7 +25,9 @@ const JobCard = ({ job }) => {
     deadline,
     assignedTo,
     rating,
+    completedDate,
   } = job;
+  console.log("job from jobcard --> ", job);
   const isLongDescription = description?.length > 178;
   const displayDescription = isLongDescription
     ? `${description.substring(0, 178)}...`
@@ -45,6 +47,11 @@ const JobCard = ({ job }) => {
   };
 
   const handleCardClick = () => {
+    if (history) {
+      navigate(`/completed-job/${id}`);
+      return;
+    }
+
     navigate(`/jobs/${id}`);
   };
 
@@ -116,13 +123,15 @@ const JobCard = ({ job }) => {
             </span>
           </div>
         )}
-        <button
-          onClick={handleUpdateClick}
-          className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#348293] hover:underline cursor-pointer"
-        >
-          <Edit3 size={14} />
-          Update
-        </button>
+        {!history && (
+          <button
+            onClick={handleUpdateClick}
+            className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-[#348293] hover:underline cursor-pointer"
+          >
+            <Edit3 size={14} />
+            Update
+          </button>
+        )}
         {status === "IN PROGRESS" && (
           <button className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[#348293] transition hover:opacity-70">
             <MessageSquare size={16} />
@@ -130,11 +139,11 @@ const JobCard = ({ job }) => {
           </button>
         )}
 
-        {status === "DONE" && (
-          <button className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-900 transition hover:opacity-70">
+        {status === "DONE" && history && (
+          <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-emerald-600">
             <Receipt size={16} />
-            View Receipt
-          </button>
+            COMPLETED
+          </div>
         )}
 
         {/* Dynamic Timing/Rating Info */}
@@ -154,9 +163,11 @@ const JobCard = ({ job }) => {
             <div className="flex items-center gap-1.5 text-[10px] font-bold text-gray-400">
               <Clock size={12} />
               <span className="uppercase tracking-tighter">
-                {status === "IN PROGRESS"
-                  ? `Due in ${deadline}`
-                  : `Posted ${deadline}`}
+                {status?.toUpperCase() === "COMPLETED"
+                  ? `Completed in ${completedDate}`
+                  : status?.toUpperCase() === "IN PROGRESS"
+                    ? `Due in ${deadline}`
+                    : `Posted ${deadline}`}
               </span>
             </div>
           )}

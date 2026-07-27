@@ -4,7 +4,7 @@ import ProposalStatusBadge from "./ProposalStatusBadge";
 
 const ProposalCard = ({ proposal }) => {
   const { jobId, proposalText, status, createdAt } = proposal;
-
+  console.log("proposal", proposal);
   const isLongProposal = proposalText.length > 160;
 
   const displayProposal = isLongProposal
@@ -22,11 +22,11 @@ const ProposalCard = ({ proposal }) => {
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <h3 className="line-clamp-2 text-xl font-bold text-gray-900">
-            {jobId.title}
+            {jobId?.title}
           </h3>
 
           <p className="mt-2 text-sm font-medium text-brand-primary">
-            {jobId.category}
+            {jobId?.category}
           </p>
         </div>
 
@@ -37,7 +37,7 @@ const ProposalCard = ({ proposal }) => {
       <div className="mb-5 flex items-center gap-2 text-sm text-gray-500">
         <MapPin size={16} className="text-gray-400" />
 
-        <span>{jobId.location}</span>
+        <span>{jobId?.location}</span>
       </div>
 
       {/* Proposal */}
@@ -62,13 +62,13 @@ const ProposalCard = ({ proposal }) => {
         <div className="flex items-center gap-2">
           <Wallet size={16} className="text-brand-primary" />
 
-          <span className="font-bold text-gray-900">৳ {jobId.budget}</span>
+          <span className="font-bold text-gray-900">৳ {jobId?.budget}</span>
         </div>
 
         {/* View Job */}
 
         <Link
-          to={`/jobs/job-details/${jobId._id}`}
+          to={`/jobs/job-details/${jobId?._id}`}
           className="flex items-center gap-2 text-xs font-black uppercase tracking-widest text-brand-primary hover:underline"
         >
           <Eye size={15} />
