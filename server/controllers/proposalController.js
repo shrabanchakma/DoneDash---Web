@@ -43,7 +43,9 @@ export const getHelperProposals = async (req, res) => {
     const proposals = await Proposal.find({
       helperEmail: req.params.email,
       status: { $ne: "ACCEPTED" },
-    }).populate("jobId");
+    })
+      .populate("jobId")
+      .sort({ createdAt: -1 });
 
     res.json(proposals);
   } catch (err) {

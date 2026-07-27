@@ -10,39 +10,55 @@ const ViewProposals = () => {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
   if (jobs) console.log("jobs are", jobs);
+  const fetchJobs = async () => {
+    if (!user?.email) return;
+
+    try {
+      setLoading(true);
+
+      const [jobsRes, submissionsRes] = await Promise.all([
+        api.get("/jobs/user/jobs", {
+          params: {
+            email: user.email,
+          },
+        }),
+        api.get(`/work-submissions/poster/${user.email}`),
+      ]);
+
+      const jobs = jobsRes.data;
+      const submissions = submissionsRes.data;
+      console.log("Jobs:", jobsRes.data);
+      console.log("Submissions:", submissionsRes.data);
+      const jobsWithSubmission = jobs.map((job) => ({
+        ...job,
+        submission:
+          submissions.find((submission) => submission.jobId === job._id) ||
+          null,
+      }));
+      console.log("jobs with submission-->", jobsWithSubmission);
+      setJobs(jobsWithSubmission);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        const [jobsRes, submissionsRes] = await Promise.all([
-          api.get("/jobs/user/jobs", {
-            params: {
-              email: user.email,
-            },
-          }),
-          api.get(`/work-submissions/poster/${user.email}`),
-        ]);
+    fetchJobs();
+  }, [user]);
 
-        const jobs = jobsRes.data;
-        const submissions = submissionsRes.data;
+  useEffect(() => {
+    if (!user?.email) return;
 
-        const jobsWithSubmission = jobs.map((job) => ({
-          ...job,
-          submission:
-            submissions.find((submission) => submission.jobId === job._id) ||
-            null,
-        }));
-
-        setJobs(jobsWithSubmission);
-      } catch (err) {
-        console.log(err);
-      } finally {
-        setLoading(false);
-      }
+    const handleFocus = () => {
+      fetchJobs();
     };
 
-    if (user?.email) {
-      fetchJobs();
-    }
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+    };
   }, [user]);
   if (loading) {
     return (

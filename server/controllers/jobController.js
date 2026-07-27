@@ -128,7 +128,10 @@ export const getMyJobs = async (req, res) => {
         .json({ message: "Email query parameter is required" });
     }
 
-    const jobs = await Job.find({ userEmail: email }).sort({
+    const jobs = await Job.find({
+      userEmail: email,
+      status: { $ne: "DONE" },
+    }).sort({
       createdAt: -1,
     });
 
@@ -150,7 +153,6 @@ export const getMyJobs = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
 // GET a single job by ID
 export const getJobById = async (req, res) => {
   try {
@@ -237,10 +239,10 @@ export const deleteJob = async (req, res) => {
   }
 };
 
-// Get Total Number of Jobs
+// Get Total Number of Jobs + Reviews
 export const getJobStats = async (req, res) => {
   try {
-    const { email } = req.query;
+    const { email, role } = req.query;
 
     if (!email) {
       return res.status(400).json({
@@ -248,12 +250,61 @@ export const getJobStats = async (req, res) => {
       });
     }
 
+    // ---------------- Poster Stats ----------------
     const jobsPosted = await Job.countDocuments({
       userEmail: email,
     });
 
+    const posterCompletedJobs = await WorkSubmission.find({
+      posterEmail: email,
+      status: "COMPLETED",
+    }).populate("jobId", "budget");
+
+    const totalSpent = posterCompletedJobs.reduce(
+      (sum, submission) => sum + (submission.jobId?.budget || 0),
+      0,
+    );
+
+    // ---------------- Helper Stats ----------------
+    const helperCompletedJobs = await WorkSubmission.find({
+      helperEmail: email,
+      status: "COMPLETED",
+    }).populate("jobId", "budget");
+
+    const jobsDone = helperCompletedJobs.length;
+
+    const totalEarned = helperCompletedJobs.reduce(
+      (sum, submission) => sum + (submission.jobId?.budget || 0),
+      0,
+    );
+
+    // ---------------- Recent Reviews ----------------
+    let recentReviews = [];
+
+    if (role === "helper") {
+      recentReviews = await WorkSubmission.find({
+        helperEmail: email,
+        posterRating: { $gt: 0 },
+      })
+        .populate("jobId", "title")
+        .sort({ updatedAt: -1 })
+        .limit(5);
+    } else {
+      recentReviews = await WorkSubmission.find({
+        posterEmail: email,
+        helperRating: { $gt: 0 },
+      })
+        .populate("jobId", "title")
+        .sort({ updatedAt: -1 })
+        .limit(5);
+    }
+    console.log("recentRevies-->", recentReviews);
     res.status(200).json({
       jobsPosted,
+      jobsDone,
+      totalSpent,
+      totalEarned,
+      recentReviews,
     });
   } catch (error) {
     console.error(error);
@@ -263,7 +314,6 @@ export const getJobStats = async (req, res) => {
     });
   }
 };
-
 // check if the helper has already applied to the job
 export const hasApplied = async (req, res) => {
   try {

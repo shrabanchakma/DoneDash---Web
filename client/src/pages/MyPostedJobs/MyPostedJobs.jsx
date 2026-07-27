@@ -9,21 +9,36 @@ const MyPostedJobs = () => {
   const { user } = useAuth();
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const fetchJobs = async () => {
+    if (!user?.email) return;
+
+    try {
+      setLoading(true);
+
+      const res = await axios.get(`/jobs/user/jobs/?email=${user.email}`);
+      setJobs(res.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        const res = await axios.get(`/jobs/user/jobs/?email=${user.email}`);
-        setJobs(res.data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
+    fetchJobs();
+  }, [user]);
+  useEffect(() => {
+    if (!user?.email) return;
+
+    const handleFocus = () => {
+      fetchJobs();
     };
 
-    fetchJobs();
-  }, []);
+    window.addEventListener("focus", handleFocus);
 
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [user]);
   const formattedJobs = jobs.map((job) => {
     const dateObj = new Date(job.deadline);
 

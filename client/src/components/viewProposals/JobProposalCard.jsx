@@ -12,6 +12,7 @@ import { SiImessage } from "react-icons/si";
 
 const JobProposalCard = ({ job }) => {
   const navigate = useNavigate();
+  console.log("job from job proposal card->", job);
   const getContactButtonClasses = (isAvailable, color) => {
     if (!isAvailable) {
       return "flex items-center gap-2 rounded-xl border border-gray-200 bg-gray-100 px-4 py-2 text-gray-400 cursor-not-allowed pointer-events-none";
@@ -166,12 +167,33 @@ const JobProposalCard = ({ job }) => {
       {/* Bottom Action */}
       {job.status === "IN PROGRESS" ? (
         job.submission ? (
-          <button
-            onClick={() => navigate(`/submitted-work/${job.submission._id}`)}
-            className="mt-8 w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white hover:opacity-90 cursor-pointer"
-          >
-            View Submitted Work
-          </button>
+          job.submission.status === "PENDING" ? (
+            <button
+              onClick={() => navigate(`/submitted-work/${job.submission._id}`)}
+              className="mt-8 w-full rounded-xl bg-emerald-600 py-3 font-semibold text-white hover:opacity-90 cursor-pointer"
+            >
+              View Submitted Work
+            </button>
+          ) : job.submission.status === "WORK_ACCEPTED" ? (
+            <button
+              onClick={() => navigate(`/submit-payment/${job.submission._id}`)}
+              className="mt-8 w-full rounded-xl bg-brand-primary py-3 font-semibold text-white hover:opacity-90 cursor-pointer"
+            >
+              Submit Payment
+            </button>
+          ) : job.submission.status === "PAYMENT_PENDING" ? (
+            <div className="mt-8 rounded-xl bg-yellow-50 border border-yellow-200 p-4 text-center">
+              <p className="text-sm text-yellow-700">
+                Waiting for the helper to confirm payment.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-8 rounded-xl bg-green-50 border border-green-200 p-4 text-center">
+              <p className="text-sm text-green-700">
+                Job completed successfully.
+              </p>
+            </div>
+          )
         ) : (
           <div className="mt-8 text-center">
             <p className="text-sm text-gray-500">

@@ -23,12 +23,22 @@ const workSubmissionSchema = new mongoose.Schema(
       required: true,
     },
 
-    review: {
+    helperReview: {
       type: String,
       default: "",
     },
 
-    rating: {
+    helperRating: {
+      type: Number,
+      default: 0,
+    },
+
+    posterReview: {
+      type: String,
+      default: "",
+    },
+
+    posterRating: {
       type: Number,
       default: 0,
     },

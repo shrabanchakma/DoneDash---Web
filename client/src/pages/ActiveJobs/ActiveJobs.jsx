@@ -8,45 +8,57 @@ const ActiveJobs = () => {
 
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
-  console.log("jobs from activejobs->", jobs);
+  const fetchJobs = async () => {
+    if (!user?.email) return;
+
+    try {
+      setLoading(true);
+
+      const jobsRes = await api.get(`/jobs/helper-active/${user.email}`);
+
+      const jobsWithSubmission = await Promise.all(
+        jobsRes.data.map(async (job) => {
+          try {
+            const submissionRes = await api.get(
+              `/work-submissions/job/${job._id}`,
+            );
+
+            return {
+              ...job,
+              submission: submissionRes.data,
+            };
+          } catch {
+            return {
+              ...job,
+              submission: null,
+            };
+          }
+        }),
+      );
+
+      setJobs(jobsWithSubmission);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        const jobsRes = await api.get(`/jobs/helper-active/${user.email}`);
+    fetchJobs();
+  }, [user]);
+  useEffect(() => {
+    if (!user?.email) return;
 
-        const jobsWithSubmission = await Promise.all(
-          jobsRes.data.map(async (job) => {
-            try {
-              const submissionRes = await api.get(
-                `/work-submissions/job/${job._id}`,
-              );
-
-              return {
-                ...job,
-                submission: submissionRes.data,
-              };
-            } catch {
-              return {
-                ...job,
-                submission: null,
-              };
-            }
-          }),
-        );
-
-        setJobs(jobsWithSubmission);
-      } catch (err) {
-        console.log(err);
-      } finally {
-        setLoading(false);
-      }
+    const handleFocus = () => {
+      fetchJobs();
     };
 
-    if (user?.email) {
-      fetchJobs();
-    }
-  }, [user]);
+    window.addEventListener("focus", handleFocus);
 
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [user]);
   if (loading) {
     return <div className="p-10 text-center">Loading...</div>;
   }

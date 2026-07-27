@@ -11,21 +11,37 @@ const MyProposals = () => {
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const helperEmail = user.email;
+  const fetchMyProposals = async () => {
+    if (!user?.email) return;
+
+    try {
+      setLoading(true);
+
+      const res = await api.get(`/proposals/helper/${user.email}`);
+      setProposals(res.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchMyProposals();
+  }, [user]);
 
   useEffect(() => {
-    const fetchMyProposals = async () => {
-      try {
-        const res = await api.get(`/proposals/helper/${helperEmail}`);
-        setProposals(res.data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
+    if (!user?.email) return;
+
+    const handleFocus = () => {
+      fetchMyProposals();
     };
-    fetchMyProposals();
-  }, []);
+
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [user]);
 
   if (loading) {
     return (

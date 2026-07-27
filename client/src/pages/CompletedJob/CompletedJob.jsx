@@ -95,26 +95,6 @@ const CompletedJob = () => {
           </div>
         </div>
 
-        {/* Review */}
-
-        <div className="mt-8">
-          <h2 className="mb-3 text-xl font-semibold">Review</h2>
-
-          <div className="rounded-2xl border bg-gray-50 p-5 whitespace-pre-wrap">
-            {submission.review}
-          </div>
-        </div>
-
-        {/* Rating */}
-
-        <div className="mt-8">
-          <h2 className="mb-3 text-xl font-semibold">Rating</h2>
-
-          <div className="text-3xl">
-            {"⭐".repeat(Number(submission.rating))}
-          </div>
-        </div>
-
         {/* Work Screenshots */}
 
         <div className="mt-8">

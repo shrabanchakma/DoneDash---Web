@@ -3,9 +3,9 @@ import { Edit3, Bell, LogOut } from "lucide-react";
 import {
   Avatar,
   StarRating,
-  ReviewCard,
   StatCard,
   SettingsRow,
+  ReviewCard,
 } from "../../components/profile";
 import { MOCK_REVIEWS, MOCK_USER } from "../../../Demo/demoProfileDetails";
 import { useAuth } from "../../../context/AuthContext";
@@ -28,11 +28,16 @@ const Profile = () => {
   } = useAuth();
   const displayName =
     [firstName, lastName].filter(Boolean).join(" ") || user?.displayName;
-  console.log("role", role);
   const displayPhoto = photoURL;
   const profileData = MOCK_USER;
-  const stats = profileData.stats.helper;
-  const [jobsPosted, setJobsPosted] = useState(0);
+
+  const [stats, setStats] = useState({
+    jobsPosted: 0,
+    jobsDone: 0,
+    totalSpent: 0,
+    totalEarned: 0,
+    recentReviews: [],
+  });
 
   useEffect(() => {
     if (!user?.email) return;
@@ -40,10 +45,10 @@ const Profile = () => {
     const fetchStats = async () => {
       try {
         const { data } = await api.get(
-          `/jobs/stats?email=${user?.email || ""}`,
+          `/jobs/stats?email=${user.email}&role=${role}`,
         );
-        console.log(data.jobsPosted);
-        setJobsPosted(data.jobsPosted);
+
+        setStats(data);
       } catch (err) {
         console.error(err);
       }
@@ -51,6 +56,7 @@ const Profile = () => {
 
     fetchStats();
   }, [user]);
+
   const handleLogout = async () => {
     try {
       await logout();
@@ -58,7 +64,8 @@ const Profile = () => {
       console.error("Logout failed:", err);
     }
   };
-
+  console.log("this is stats from profile-->", stats.recentReviews);
+  const recentReviews = stats?.recentReviews || [];
   return (
     <div className="bg-base-canvas min-h-screen p-6">
       <div className="flex items-center justify-between mb-6">
@@ -117,24 +124,26 @@ const Profile = () => {
               <>
                 <StatCard
                   label="Jobs Posted"
-                  value={jobsPosted}
+                  value={stats.jobsPosted}
                   accent="brand"
                 />
                 <StatCard
                   label="Total Spent (৳)"
-                  // value={`${(stats.totalSpent / 1000).toFixed(1)}k`}
-                  value={1000}
+                  value={stats.totalSpent}
                   accent="success"
                 />
               </>
             )}
             {role == "helper" && (
               <>
-                <StatCard label="Jobs Done" value={100} accent="brand" />
+                <StatCard
+                  label="Jobs Done"
+                  value={stats.jobsDone}
+                  accent="brand"
+                />
                 <StatCard
                   label="Total Earned (৳)"
-                  // value={`${(stats.totalSpent / 1000).toFixed(1)}k`}
-                  value={1000}
+                  value={stats.totalEarned}
                   accent="success"
                 />
               </>
@@ -145,27 +154,13 @@ const Profile = () => {
             telegram={telegram}
             imo={imo}
           />
-          <div className="bg-white rounded-2xl border border-donedash-50 p-2">
-            <SettingsRow
-              icon={Bell}
-              label="Notifications"
-              sublabel="Manage alerts and reminders"
-              onClick={() => navigate("/notifications")}
-            />
-          </div>
         </div>
 
         {/* Right column */}
         <div className="lg:col-span-2 bg-donedash-50/60 rounded-2xl p-5">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-gray-900">Recent Reviews</h3>
-            <button className="text-xs text-donedash-600 font-medium hover:underline">
-              View All
-            </button>
-          </div>
           <div className="space-y-3">
-            {MOCK_REVIEWS.map((review) => (
-              <ReviewCard key={review.id} review={review} />
+            {recentReviews.map((review) => (
+              <ReviewCard key={review._id} review={review} role={role} />
             ))}
           </div>
         </div>

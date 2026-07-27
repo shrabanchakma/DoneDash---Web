@@ -8,29 +8,43 @@ const JobHistory = () => {
 
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const fetchHistory = async () => {
+    if (!user?.email || !role) return;
+
+    try {
+      setLoading(true);
+
+      const endpoint =
+        role === "poster"
+          ? `/jobs/history/poster/${user.email}`
+          : `/jobs/history/helper/${user.email}`;
+
+      const res = await api.get(endpoint);
+
+      setJobs(res.data);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
   useEffect(() => {
-    const fetchHistory = async () => {
-      try {
-        const endpoint =
-          role === "poster"
-            ? `/jobs/history/poster/${user?.email}`
-            : `/jobs/history/helper/${user?.email}`;
+    fetchHistory();
+  }, [user, role]);
 
-        const res = await api.get(endpoint);
+  useEffect(() => {
+    if (!user?.email || !role) return;
 
-        setJobs(res.data);
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
-      }
+    const handleFocus = () => {
+      fetchHistory();
     };
 
-    if (user?.email && role) {
-      fetchHistory();
-    }
-  }, [user]);
+    window.addEventListener("focus", handleFocus);
 
+    return () => {
+      window.removeEventListener("focus", handleFocus);
+    };
+  }, [user, role]);
   const formattedJobs = jobs.map((submission) => {
     const job = submission.jobId;
 

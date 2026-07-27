@@ -19,7 +19,6 @@ export default function SubmitWork() {
   const [imagePreviews, setImagePreviews] = useState([]);
   const [rating, setRating] = useState(0);
 
-  // 1 & 2. Check for duplicate submission with 404 check and initial loading state
   useEffect(() => {
     const checkSubmission = async () => {
       try {
@@ -109,11 +108,10 @@ export default function SubmitWork() {
         helperEmail: user.email,
         posterEmail: job.data.userEmail,
         message,
-        review,
-        rating,
+        helperReview: review,
+        helperRating: rating,
         imagesBase64,
       };
-
       await api.post("/work-submissions", payload);
 
       toast.success(

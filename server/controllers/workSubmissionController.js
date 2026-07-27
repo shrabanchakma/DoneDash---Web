@@ -8,9 +8,9 @@ export const submitWork = async (req, res) => {
       helperEmail,
       posterEmail,
       message,
-      review,
+      helperReview,
+      helperRating,
       imagesBase64,
-      rating,
     } = req.body;
 
     const uploadedImages = [];
@@ -39,12 +39,11 @@ export const submitWork = async (req, res) => {
       helperEmail,
       posterEmail,
       message,
-      review,
+      helperReview,
+      helperRating,
       images: uploadedImages,
       status: "PENDING",
-      rating,
     });
-
     res.status(201).json(submission);
   } catch (err) {
     console.log(err);
@@ -55,6 +54,34 @@ export const submitWork = async (req, res) => {
   }
 };
 
+export const submitPosterReview = async (req, res) => {
+  try {
+    const { posterReview, posterRating } = req.body;
+
+    const submission = await WorkSubmission.findByIdAndUpdate(
+      req.params.id,
+      {
+        posterReview,
+        posterRating,
+      },
+      { new: true },
+    );
+
+    if (!submission) {
+      return res.status(404).json({
+        message: "Submission not found.",
+      });
+    }
+
+    res.status(200).json(submission);
+  } catch (err) {
+    console.error(err);
+
+    res.status(500).json({
+      message: "Failed to submit review.",
+    });
+  }
+};
 // GET submission by Job ID
 export const getSubmissionByJobId = async (req, res) => {
   try {
