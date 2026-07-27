@@ -107,9 +107,6 @@ const Profile = () => {
 
             <hr className="my-4 border-donedash-50" />
 
-            <button className="w-full py-2.5 mb-2.5 rounded-xl bg-donedash-600 text-white text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer">
-              View Public Profile
-            </button>
             {/* Logout Button */}
             <SettingsRow
               icon={LogOut}

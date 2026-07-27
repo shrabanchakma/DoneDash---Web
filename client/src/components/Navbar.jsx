@@ -93,12 +93,6 @@ const Navbar = () => {
           {/* Action Icons & Profile */}
           {user && (
             <div className="flex items-center gap-4">
-              <button className="relative p-2 text-gray-400 hover:text-teal-600 transition-colors duration-200">
-                <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
-                <LuBell className="w-5 h-5 text-gray-600 cursor-pointer" />{" "}
-              </button>
-
-              <div className="h-8 w-px bg-gray-200 mx-1"></div>
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setOpen(!open)}

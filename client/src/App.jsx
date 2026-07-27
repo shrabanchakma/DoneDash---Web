@@ -30,6 +30,9 @@ import SubmitPayment from "./pages/SubmitPayment/SubmitPayment.jsx";
 import PaymentVerification from "./pages/PaymentVerification/PaymentVerification.jsx";
 import JobHistory from "./pages/JobHistory/JobHistory.jsx";
 import CompletedJob from "./pages/CompletedJob/CompletedJob.jsx";
+import Features from "./pages/Features/Features.jsx";
+import Pricing from "./pages/Pricing/Pricing.jsx";
+import HowItWorks from "./pages/HowItWorks/HowItWorks.jsx";
 function App() {
   return (
     <>
@@ -40,9 +43,9 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/about" element={<About />} />
 
-          <Route path="/features" element={<UnderMaintenance />} />
-          <Route path="/pricing" element={<UnderMaintenance />} />
-          <Route path="/how-it-works" element={<UnderMaintenance />} />
+          <Route path="/features" element={<Features />} />
+          <Route path="/pricing" element={<Pricing />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/post-job" element={<PostJob />} />
           <Route path="/my-jobs" element={<MyPostedJobs />} />
           <Route path="/jobs" element={<MyPostedJobs />} />
